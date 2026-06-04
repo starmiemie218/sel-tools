@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SEL 情绪实用工具手册 · 宝石城</title>
+<!-- 腾讯云开发 CloudBase SDK -->
+<script src="https://unpkg.com/@cloudbase/js-sdk@1.7.1/dist/cloudbase.full.js"></script>
+<style>
+/* ===== Reset & Base ===== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #faf8f5;
+  --card-bg: #ffffff;
+  --text: #3a3540;
+  --text-secondary: #6b6378;
+  --border: #e8e3dc;
+  --shadow: 0 1px 3px rgba(58,53,64,0.06), 0 4px 16px rgba(58,53,64,0.04);
+  --shadow-hover: 0 2px 8px rgba(58,53,64,0.08), 0 8px 32px rgba(58,53,64,0.06);
+  --radius: 14px;
+  --radius-sm: 10px;
+  --cat-awareness: #7c5cbf;
+  --cat-awareness-light: #f3eeff;
+  --cat-regulation: #e07b5a;
+  --cat-regulation-light: #fff3ee;
+  --cat-stress: #4a9c8c;
+  --cat-stress-light: #effaf8;
+  --cat-confidence: #d4a843;
+  --cat-confidence-light: #fffbef;
+  --cat-social: #5488c7;
+  --cat-social-light: #eff5ff;
+  --cat-thinking: #b061a3;
+  --cat-thinking-light: #fdf0fa;
+  --cat-growth: #5fa073;
+  --cat-growth-light: #f0faf4;
+  --accent: #e07b5a;
+  --accent-light: #fff3ee;
+  --nav-height: 64px;
+}
+html { scroll-behavior: smooth; font-size: 16px; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  padding-bottom: 100px;
+}
+
+/* ===== Gate Page ===== */
+.gate-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: linear-gradient(135deg, #5b4b8a 0%, #7c5cbf 40%, #9b7fd4 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  transition: opacity 0.5s, visibility 0.5s;
+}
+.gate-overlay.hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.gate-card {
+  background: #fff;
+  border-radius: 20px;
+  padding: 40px 32px;
+  max-width: 400px;
+  width: 100%;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.gate-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #7c5cbf, #e07b5a, #d4a843);
+}
+.gate-icon { font-size: 3rem; margin-bottom: 12px; }
+.gate-title {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 6px;
+}
+.gate-subtitle {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  margin-bottom: 28px;
+  line-height: 1.5;
+}
+.gate-form { text-align: left; }
+.gate-field {
+  margin-bottom: 18px;
+}
+.gate-label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 6px;
+}
+.gate-input {
+  width: 100%;
+  padding: 12px 16px;
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  font-size: 0.95rem;
+  color: var(--text);
+  background: #faf8f5;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.gate-input:focus {
+  border-color: #7c5cbf;
+  box-shadow: 0 0 0 3px rgba(124,92,191,0.12);
+}
+.gate-input.error {
+  border-color: #e74c3c;
+  box-shadow: 0 0 0 3px rgba(231,76,60,0.12);
+}
+.gate-error-msg {
+  font-size: 0.78rem;
+  color: #e74c3c;
+  margin-top: 4px;
+  display: none;
+}
+.gate-error-msg.visible { display: block; }
+.gate-submit {
+  width: 100%;
+  padding: 14px;
+  background: linear-gradient(135deg, #7c5cbf, #9b7fd4);
+  color: #fff;
+  border: none;
+  border-radius: 12px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s;
+  margin-top: 4px;
+}
+.gate-submit:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 16px rgba(124,92,191,0.3);
+}
+.gate-submit:active { transform: translateY(0); }
+.gate-submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+.gate-privacy {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  margin-top: 16px;
+  text-align: center;
+  line-height: 1.5;
+}
+.gate-privacy a { color: #7c5cbf; text-decoration: none; }
+.gate-privacy a:hover { text-decoration: underline; }
+
+/* ===== Main Content (hidden until auth) ===== */
+.main-content {
+  display: none;
+}
+.main-content.visible {
+  display: block;
+  animation: fadeInUp 0.6s ease;
+}
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ===== Header ===== */
+.header {
+  background: linear-gradient(135deg, #5b4b8a 0%, #7c5cbf 40%, #9b7fd4 100%);
+  color: #fff;
+  padding: 40px 24px 32px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.header::before {
+  content: '';
+  position: absolute;
+  top: -50%; left: -50%;
+  width: 200%; height: 200%;
+  background: radial-gradient(circle at 20% 80%, rgba(255,255,255,0.08) 0%, transparent 60%),
+              radial-gradient(circle at 80% 20%, rgba(255,255,255,0.05) 0%, transparent 50%);
+}
+.header h1 {
+  font-size: 1.8rem;
+  font-weight: 700;
+  position: relative;
+  margin-bottom: 6px;
+  letter-spacing: -0.02em;
+}
+.header .subtitle {
+  font-size: 0.95rem;
+  opacity: 0.85;
+  position: relative;
+}
+.header .gem {
+  display: inline-block;
+  width: 36px; height: 36px;
+  margin-bottom: 8px;
+  position: relative;
+}
+
+/* ===== Search ===== */
+.search-wrap {
+  max-width: 520px;
+  margin: -20px auto 0;
+  padding: 0 24px;
+  position: relative;
+  z-index: 10;
+}
+.search-box {
+  display: flex;
+  align-items: center;
+  background: #fff;
+  border-radius: 28px;
+  padding: 4px 4px 4px 20px;
+  box-shadow: 0 2px 12px rgba(58,53,64,0.1);
+  border: 1.5px solid transparent;
+  transition: all 0.25s;
+}
+.search-box:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 2px 20px rgba(224,123,90,0.15);
+}
+.search-box input {
+  flex: 1;
+  border: none;
+  outline: none;
+  font-size: 0.95rem;
+  color: var(--text);
+  background: transparent;
+}
+.search-box input::placeholder { color: #b0a8ba; }
+.search-btn {
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: 24px;
+  padding: 10px 22px;
+  font-size: 0.9rem;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.2s;
+}
+.search-btn:hover { background: #cf6c4a; }
+.clear-btn {
+  background: none;
+  border: none;
+  color: #b0a8ba;
+  cursor: pointer;
+  padding: 4px 8px;
+  font-size: 1.2rem;
+  display: none;
+}
+.clear-btn.visible { display: block; }
+
+/* ===== Stats Bar ===== */
+.stats-bar {
+  text-align: center;
+  padding: 12px 24px;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+/* ===== Category Tabs ===== */
+.tabs-wrap {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 0 24px;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: linear-gradient(to bottom, var(--bg) 80%, transparent);
+  padding-bottom: 8px;
+}
+.tabs {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  padding: 4px 0;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.tabs::-webkit-scrollbar { display: none; }
+.tab {
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  font-weight: 550;
+  cursor: pointer;
+  border: 1.5px solid var(--border);
+  background: #fff;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  transition: all 0.2s;
+  user-select: none;
+}
+.tab:hover { border-color: var(--accent); color: var(--accent); }
+.tab.active {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+/* ===== Tool Grid ===== */
+.tools-container {
+  max-width: 1200px;
+  margin: 20px auto 0;
+  padding: 0 24px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 16px;
+}
+.tool-card {
+  background: var(--card-bg);
+  border-radius: var(--radius);
+  padding: 20px 22px;
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border);
+  transition: all 0.25s;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+}
+.tool-card:hover { box-shadow: var(--shadow-hover); transform: translateY(-1px); }
+.tool-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 4px; height: 100%;
+  opacity: 0.3;
+}
+.tool-card.cat-awareness::before { background: var(--cat-awareness); }
+.tool-card.cat-regulation::before { background: var(--cat-regulation); }
+.tool-card.cat-stress::before { background: var(--cat-stress); }
+.tool-card.cat-confidence::before { background: var(--cat-confidence); }
+.tool-card.cat-social::before { background: var(--cat-social); }
+.tool-card.cat-thinking::before { background: var(--cat-thinking); }
+.tool-card.cat-growth::before { background: var(--cat-growth); }
+
+.card-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.card-icon {
+  font-size: 1.8rem;
+  flex-shrink: 0;
+  width: 44px; height: 44px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: var(--radius-sm);
+}
+.cat-awareness .card-icon { background: var(--cat-awareness-light); }
+.cat-regulation .card-icon { background: var(--cat-regulation-light); }
+.cat-stress .card-icon { background: var(--cat-stress-light); }
+.cat-confidence .card-icon { background: var(--cat-confidence-light); }
+.cat-social .card-icon { background: var(--cat-social-light); }
+.cat-thinking .card-icon { background: var(--cat-thinking-light); }
+.cat-growth .card-icon { background: var(--cat-growth-light); }
+
+.card-title {
+  font-size: 1.05rem;
+  font-weight: 650;
+  line-height: 1.4;
+  color: var(--text);
+}
+.card-meta {
+  display: flex; gap: 8px; margin-top: 4px;
+}
+.card-source {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  background: #f5f2ed;
+  padding: 2px 8px; border-radius: 10px;
+}
+.card-badge {
+  font-size: 0.72rem;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-weight: 550;
+}
+.badge-awareness { background: var(--cat-awareness-light); color: var(--cat-awareness); }
+.badge-regulation { background: var(--cat-regulation-light); color: var(--cat-regulation); }
+.badge-stress { background: var(--cat-stress-light); color: var(--cat-stress); }
+.badge-confidence { background: var(--cat-confidence-light); color: var(--cat-confidence); }
+.badge-social { background: var(--cat-social-light); color: var(--cat-social); }
+.badge-thinking { background: var(--cat-thinking-light); color: var(--cat-thinking); }
+.badge-growth { background: var(--cat-growth-light); color: var(--cat-growth); }
+
+.card-preview {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.card-detail {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  display: none;
+}
+.card-detail.expanded { display: block; }
+.detail-section {
+  margin-bottom: 12px;
+}
+.detail-section:last-child { margin-bottom: 0; }
+.detail-label {
+  font-size: 0.78rem;
+  font-weight: 650;
+  color: var(--text-secondary);
+  margin-bottom: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.detail-content {
+  font-size: 0.9rem;
+  color: var(--text);
+  line-height: 1.65;
+}
+.detail-content ol, .detail-content ul { padding-left: 20px; }
+.detail-content li { margin-bottom: 3px; }
+.card-expand-hint {
+  text-align: center;
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  margin-top: 10px;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.tool-card:hover .card-expand-hint { opacity: 1; }
+
+/* ===== Empty State ===== */
+.empty-state {
+  text-align: center;
+  padding: 60px 24px;
+  grid-column: 1 / -1;
+  color: var(--text-secondary);
+}
+.empty-icon { font-size: 3rem; margin-bottom: 12px; }
+
+/* ===== Bottom Nav (Mobile) ===== */
+.bottom-nav {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  background: #fff;
+  box-shadow: 0 -1px 8px rgba(0,0,0,0.06);
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  height: var(--nav-height);
+  z-index: 100;
+  padding: 0 8px;
+}
+.bottom-nav button {
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  font-size: 0.7rem;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 6px;
+  min-width: 52px;
+  transition: color 0.2s;
+}
+.bottom-nav button:hover, .bottom-nav button:active { color: var(--accent); }
+.bottom-nav .nav-icon { font-size: 1.3rem; }
+.bottom-nav .scroll-top-btn {
+  background: var(--accent);
+  color: #fff;
+  border-radius: 50%;
+  width: 40px; height: 40px;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 2px 8px rgba(224,123,90,0.3);
+}
+.bottom-nav .scroll-top-btn:hover { background: #cf6c4a; }
+
+/* ===== Quick Jump Categories in Bottom Nav (Desktop) ===== */
+@media (min-width: 769px) {
+  .bottom-nav { display: none; }
+  body { padding-bottom: 40px; }
+}
+
+/* ===== Scrollbar ===== */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #d5cfc8; border-radius: 3px; }
+
+/* ===== Tooltip ===== */
+.tooltip {
+  position: fixed;
+  background: #3a3540;
+  color: #fff;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  pointer-events: none;
+  z-index: 200;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+</style>
+</head>
+<body>
+
+<!-- ===== 访问权限门槛 ===== -->
+<div class="gate-overlay" id="gateOverlay">
+  <div class="gate-card">
+    <div class="gate-icon">💎</div>
+    <div class="gate-title">SEL 情绪实用工具手册</div>
+    <div class="gate-subtitle">宝石城课程精选 · 31个拿来就用的情绪工具<br>填写信息后即可免费查看</div>
+    <form class="gate-form" id="gateForm" onsubmit="return handleGateSubmit(event)">
+      <div class="gate-field">
+        <label class="gate-label" for="nickname">昵称</label>
+        <input class="gate-input" type="text" id="nickname" placeholder="你希望我们怎么称呼你" maxlength="20" autocomplete="nickname">
+        <div class="gate-error-msg" id="nicknameError">请填写昵称</div>
+      </div>
+      <div class="gate-field">
+        <label class="gate-label" for="phone">手机号码</label>
+        <input class="gate-input" type="tel" id="phone" placeholder="方便后续联系你" maxlength="11" autocomplete="tel">
+        <div class="gate-error-msg" id="phoneError">请填写正确的11位手机号码</div>
+      </div>
+      <button class="gate-submit" type="submit" id="gateSubmitBtn">进入手册</button>
+    </form>
+    <div class="gate-privacy">提交即表示同意我们仅用于后续服务联系<br>我们承诺不会将你的信息分享给第三方</div>
+  </div>
+</div>
+
+<!-- ===== 主内容（登录后显示） ===== -->
+<div class="main-content" id="mainContent">
+
+<div class="header">
+  <div class="gem">💎</div>
+  <h1>SEL 情绪实用工具手册</h1>
+  <p class="subtitle">从宝石城课程提炼 · 31个工具 · 拿来就用</p>
+</div>
+
+<div class="search-wrap">
+  <div class="search-box">
+    <input type="text" id="searchInput" placeholder="搜工具名、关键词、场景...">
+    <button class="clear-btn" id="clearBtn" onclick="clearSearch()">✕</button>
+    <button class="search-btn" onclick="doSearch()">🔍 查找</button>
+  </div>
+</div>
+
+<div class="stats-bar" id="statsBar">共 31 个工具</div>
+
+<div class="tabs-wrap">
+  <div class="tabs" id="tabs">
+    <button class="tab active" data-cat="all">全部 (31)</button>
+    <button class="tab" data-cat="awareness">🧠 情绪识别</button>
+    <button class="tab" data-cat="regulation">🌊 情绪调节</button>
+    <button class="tab" data-cat="stress">🎯 压力抗压</button>
+    <button class="tab" data-cat="confidence">⭐ 自信认知</button>
+    <button class="tab" data-cat="social">💬 社交沟通</button>
+    <button class="tab" data-cat="thinking">⚡ 思维效率</button>
+    <button class="tab" data-cat="growth">🌱 自我成长</button>
+  </div>
+</div>
+
+<div class="tools-container" id="toolsContainer"></div>
+
+<div class="bottom-nav">
+  <button onclick="switchCat('all')"><span class="nav-icon">🏠</span>全部</button>
+  <button onclick="switchCat('awareness')"><span class="nav-icon">🧠</span>识别</button>
+  <button onclick="switchCat('regulation')"><span class="nav-icon">🌊</span>调节</button>
+  <button onclick="switchCat('social')"><span class="nav-icon">💬</span>沟通</button>
+  <button onclick="scrollToTop()" class="scroll-top-btn"><span>⬆</span></button>
+</div>
+
+</div><!-- /main-content -->
+
+<script>
+// ===== 腾讯云开发 CloudBase 配置 =====
+// 环境ID和云函数HTTP触发地址
+const CLOUDBASE_ENV = 'selgongju-d5gqcbsq2654eb959';
+// 云函数HTTP触发地址（需要从控制台获取）
+const CLOUD_FUNC_URL = 'https://selgongju-d5gqcbsq2654eb959-1440110221.ap-shanghai.app.tcloudbase.com/addVisitor';
+
+// ===== 访问权限控制 =====
+function handleGateSubmit(e) {
+  e.preventDefault();
+  const nickname = document.getElementById('nickname').value.trim();
+  const phone = document.getElementById('phone').value.trim();
+  let valid = true;
+
+  // 校验昵称
+  const nicknameInput = document.getElementById('nickname');
+  const nicknameError = document.getElementById('nicknameError');
+  if (!nickname) {
+    nicknameInput.classList.add('error');
+    nicknameError.classList.add('visible');
+    valid = false;
+  } else {
+    nicknameInput.classList.remove('error');
+    nicknameError.classList.remove('visible');
+  }
+
+  // 校验手机号
+  const phoneInput = document.getElementById('phone');
+  const phoneError = document.getElementById('phoneError');
+  const phoneRegex = /^1[3-9]\d{9}$/;
+  if (!phoneRegex.test(phone)) {
+    phoneInput.classList.add('error');
+    phoneError.classList.add('visible');
+    valid = false;
+  } else {
+    phoneInput.classList.remove('error');
+    phoneError.classList.remove('visible');
+  }
+
+  if (!valid) return false;
+
+  // 禁用按钮防止重复提交
+  const btn = document.getElementById('gateSubmitBtn');
+  btn.disabled = true;
+  btn.textContent = '提交中...';
+
+  // 先放行（不让用户等太久）
+  localStorage.setItem('sel_gate_passed', '1');
+  localStorage.setItem('sel_gate_nickname', nickname);
+
+  // 尝试保存访客数据（后台静默处理，不影响用户体验）
+  saveVisitorData(nickname, phone);
+
+  // 延迟300ms后进入内容（给用户一点"已提交"的感知）
+  setTimeout(function() {
+    unlockContent();
+  }, 300);
+
+  return false;
+}
+
+// 在页面上显示同步状态
+function showSyncStatus(msg, type) {
+  const card = document.querySelector('.gate-card');
+  let statusEl = document.getElementById('syncStatus');
+  if (!statusEl) {
+    statusEl = document.createElement('div');
+    statusEl.id = 'syncStatus';
+    statusEl.style.cssText = 'margin-top:12px;padding:8px 12px;border-radius:8px;font-size:0.78rem;text-align:center;transition:all 0.3s;';
+    card.appendChild(statusEl);
+  }
+  statusEl.textContent = msg;
+  const colors = {
+    success: { bg: '#d4edda', text: '#155724' },
+    warning: { bg: '#fff3cd', text: '#856404' },
+    error:   { bg: '#f8d7da', text: '#721c24' },
+    info:    { bg: '#d1ecf1', text: '#0c5460' }
+  };
+  const c = colors[type] || colors.info;
+  statusEl.style.background = c.bg;
+  statusEl.style.color = c.text;
+}
+
+// 保存访客数据（带详细调试）
+function saveVisitorData(nickname, phone) {
+  const data = {
+    nickname: nickname,
+    phone: phone,
+    visitedAt: new Date().toISOString(),
+    userAgent: navigator.userAgent,
+    source: 'web'
+  };
+
+  console.log('=== [saveVisitorData] Start ===');
+  console.log('Data:', JSON.stringify(data));
+  console.log('Protocol:', window.location.protocol);
+  console.log('cloudbase defined:', typeof cloudbase !== 'undefined');
+
+  // 方式1：如果有HTTP触发URL，直接POST（最稳定）
+  if (CLOUD_FUNC_URL) {
+    console.log('Using HTTP trigger URL:', CLOUD_FUNC_URL);
+    fetch(CLOUD_FUNC_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    }).then(function(res) {
+      console.log('HTTP POST success:', res.status);
+      showSyncStatus('已同步到云端', 'success');
+    }).catch(function(err) {
+      console.warn('HTTP POST failed:', err);
+      showSyncStatus('云端同步失败，已保存本地', 'warning');
+      fallbackSave(data);
+    });
+    return;
+  }
+
+  // 方式2：通过CloudBase SDK调用云函数
+  if (typeof cloudbase === 'undefined') {
+    console.warn('CloudBase SDK not loaded! Check CDN.');
+    showSyncStatus('SDK未加载，已保存本地', 'warning');
+    fallbackSave(data);
+    return;
+  }
+
+  if (window.location.protocol === 'file:') {
+    console.log('Running from file://, using local storage only');
+    showSyncStatus('本地文件模式，已保存本地', 'info');
+    fallbackSave(data);
+    return;
+  }
+
+  console.log('Initializing CloudBase SDK... env:', CLOUDBASE_ENV);
+
+  try {
+    const app = cloudbase.init({ env: CLOUDBASE_ENV });
+    console.log('CloudBase init OK:', app);
+
+    const auth = app.auth();
+    console.log('Auth object OK');
+
+    auth.anonymousAuthProvider().signIn()
+      .then(function(loginRes) {
+        console.log('Anonymous login OK:', loginRes);
+        return app.callFunction({ name: 'addVisitor', data: data });
+      })
+      .then(function(res) {
+        console.log('callFunction OK, full response:', JSON.stringify(res));
+        if (res && res.result) {
+          console.log('Function result:', res.result);
+        }
+        showSyncStatus('已同步到云端', 'success');
+      })
+      .catch(function(err) {
+        console.error('CloudBase chain error:', err);
+        showSyncStatus('云端同步失败(' + (err.message || err) + ')', 'warning');
+        fallbackSave(data);
+      });
+  } catch (err) {
+    console.error('CloudBase init exception:', err);
+    showSyncStatus('初始化失败(' + (err.message || err) + ')', 'error');
+    fallbackSave(data);
+  }
+}
+
+// 兜底保存到本地
+function fallbackSave(data) {
+  const pending = JSON.parse(localStorage.getItem('sel_pending_visitors') || '[]');
+  pending.push(data);
+  localStorage.setItem('sel_pending_visitors', JSON.stringify(pending));
+  console.log('Saved locally. Pending count:', pending.length);
+}
+
+function unlockContent() {
+  const overlay = document.getElementById('gateOverlay');
+  const main = document.getElementById('mainContent');
+  overlay.classList.add('hidden');
+  main.classList.add('visible');
+  setTimeout(function() { overlay.style.display = 'none'; }, 500);
+  // 进入后默认显示全部工具
+  renderTools(tools);
+}
+
+// 检查是否已通过验证（同一设备免重复填写）
+function checkGateStatus() {
+  if (localStorage.getItem('sel_gate_passed') === '1') {
+    unlockContent();
+  }
+}
+
+// ===== 工具数据 =====
+const tools = [
+  // ===== 情绪识别 =====
+  { id:1, cat:'awareness', icon:'🔬', title:'情绪家族识别法', source:'第2课', purpose:'精准识别和命名情绪，而非笼统说"心情不好"', steps:'1. 学习情绪家族成员（伤心类：难过/郁闷/悲伤/失望/委屈/沮丧；愤怒类：暴躁/生气/烦躁/愤恨/恼怒；恐惧类：害怕/紧张/焦虑/不安/恐慌）\n2. 出现负面情绪时用句式：「我感到____，是因为____」\n3. 尽量选最精确的词，如不是「我不高兴」而是「我感到委屈，因为...」', scenes:'情绪低落时、需要倾诉时、写日记反思时', keywords:'情绪识别 命名 觉察 心情不好 说不出口 不知道什么感觉 情绪混乱 情绪复杂 我不知道怎么了 分不清情绪 感觉很糟 心里难受', scenarios:'孩子哭闹不知道怎么了；感觉心里很难受但说不出来；情绪一团乱麻分不清；不知道自己到底什么感觉' },
+  { id:2, cat:'awareness', icon:'🌡️', title:'身体信号自查表', source:'第2/14/15课', purpose:'通过身体感受判断情绪状态，爆发前及时觉察', steps:'伤心信号：胸口闷、鼻子酸、眼泪止不住、不想说话\n恐惧信号：心跳加速、出冷汗、手脚发抖、大脑空白\n暴躁信号：脸发烫、肌肉紧张想打人、声音变大想吼叫\n自信信号：眼睛发亮、抬头挺胸、呼吸顺畅\n当出现这些信号时，提醒自己：「我现在有情绪了」', scenes:'情绪波动时、压力大时、每日情绪日记', keywords:'身体 信号 觉察 预警 心跳加速 手抖 出汗 胸闷 身体反应 身体不舒服 发抖 紧张 脸红 发热', scenarios:'心跳很快手在发抖；脸发烫想发火；胸闷喘不过气；身体出现反应不知道怎么回事' },
+  { id:3, cat:'awareness', icon:'⚡', title:'人体情绪能量图', source:'第15课', purpose:'用身体能量感知情绪强度', steps:'感知身体能量状态：\n· 像蚂蚁在爬 → 无聊、烦躁\n· 像火山发烫 → 暴躁、愤怒\n· 像温暖阳光 → 平静、喜悦\n· 像抽空的气球 → 疲惫、沮丧\n每天早晚各扫描一次，记录：「现在是____能量状态，我需要____」', scenes:'情绪来临时、日常情绪打卡', keywords:'能量 身体 觉察 无精打采 浑身无力 充满活力 像蚂蚁爬 像火山 没劲 倦怠 烦躁', scenarios:'浑身没劲做什么都没兴趣；感觉身体里像有蚂蚁在爬很烦躁；像火山一样随时要爆发' },
+
+  // ===== 情绪调节 =====
+  { id:4, cat:'regulation', icon:'🫁', title:'深呼吸法', source:'第8/11课', purpose:'快速平复紧张、慌乱、愤怒等强烈情绪', steps:'1. 停下正在做的事\n2. 慢慢吸气 3-4 秒，感受腹部鼓起\n3. 慢慢呼气 4-6 秒，感受腹部收缩\n4. 重复 3 次，专注于呼吸本身\n也可作为「启动大脑」的准备动作', scenes:'上台前、愤怒时、焦虑时、需冷静决策前', keywords:'深呼吸 冷静 放松 紧张 很紧张 心跳快 上台前 演讲前 考试前 面试前 冷静不下来 需要冷静 心慌 平复', scenarios:'上台前很紧张；考试前心跳加速；孩子大哭让我很烦躁需要冷静；面试前手抖；生气时先深呼吸' },
+  { id:5, cat:'regulation', icon:'📦', title:'情绪盒子', source:'第2课', purpose:'不适合当场表达情绪时，暂存起来稍后处理', steps:'1. 心中想象一个「情绪盒子」\n2. 把情绪放进去：「现在不是时候，我等下回来处理」\n3. 找到合适时间和信任的人后，打开盒子释放\n4. ⚠️ 关键：不能只放不处理，要设定具体时间回头处理', scenes:'开会时情绪上来、公共场合想哭、不便当场表达', keywords:'暂存 延迟处理 情绪管理 不方便说 公共场合 不能哭 忍住 先放一放 待会处理', scenarios:'开会时突然想哭；公共场合情绪上来了要忍住；现在不是表达的时候；等下再处理' },
+  { id:6, cat:'regulation', icon:'🧯', title:'情绪灭火队', source:'第15课', purpose:'愤怒情绪上来时，选择「熄火」而非「拱火」', steps:'核心口诀：熄火，不拱火\n· 被冤枉 → 冷静说「我相信事实会清楚」\n· 东西被弄坏 → 接受道歉，表达感受不攻击\n· 被人催促 → 「我知道你很急，我尽快」\n· 反复犯错 → 暂停，深呼吸，重新来\n· 家人唠叨 → 「我知道你关心我，我听到了」', scenes:'想发脾气、想骂人、想摔东西时', keywords:'愤怒 熄火 控制 想发火 想骂人 想摔东西 忍不住 很生气 暴怒 生气 怒火 发脾气', scenarios:'气得想摔东西；忍不住想骂人；脾气上来了要控制；家人唠叨很烦；被冤枉了很愤怒' },
+  { id:7, cat:'regulation', icon:'🗑️', title:'语言垃圾桶 + 转化法', source:'第5课', purpose:'安全地释放骂人冲动，转化为建设性语言', steps:'第1步：拒绝语言垃圾 → 默念「这是TA的情绪垃圾，我不接」\n第2步：找安全出口 → 找朋友倾诉/写日记/运动发泄\n第3步：转化语言垃圾\n  ❌「你瞎了啊！」→ ✅「你踩到我了，下次请注意」\n  ❌「你烦不烦！」→ ✅「我现在需要安静，能等会说吗？」', scenes:'与人冲突、被冒犯、忍不住骂人时', keywords:'语言 冲突 转化 文明 被骂 想骂人 说话难听 控制不住嘴 脏话 冲动', scenarios:'被骂了想骂回去；说话太难听了要忍住；冲动说脏话；把攻击性语言转化为建设性表达' },
+  { id:8, cat:'regulation', icon:'📏', title:'恐惧温度计', source:'第14课', purpose:'量化模糊的恐惧，让它变得可控', steps:'1. 给恐惧打分（0-10分）\n2. 问自己三个问题：\n   · 恐惧是几分？\n   · 什么让它变成这个分数？\n   · 我能做什么让分数降低 1 分？\n3. 执行降低策略（深呼吸降1分、找人聊聊降2分）', scenes:'焦虑发作、面对恐惧事物、重大决定前', keywords:'恐惧 量化 打分 害怕 很害怕 不敢 担心 焦虑 心慌 评分 程度', scenarios:'很害怕但不知道怕到什么程度；担心的事情太多；焦虑到睡不着；给恐惧打个分' },
+  { id:9, cat:'regulation', icon:'🎨', title:'恐惧画像法', source:'第14课', purpose:'把抽象恐惧具象化，消除想象放大效应', steps:'1. 想象害怕的东西长什么样，画出来或写出来\n2. 给它起个名字\n3. 审视：「这是真实的还是我想象的？」\n4. 三选一处理：\n   A.撕掉 → 心理上消灭恐惧\n   B.放抽屉 → 以后再说\n   C.贴墙上 → 直面共处', scenes:'过度担心、想象最坏情况时', keywords:'恐惧 具象化 画出来 胡思乱想 想太多 脑补 想象的恐惧 越想越怕 worst case', scenarios:'总是想最坏的情况；害怕的东西越想越可怕；把恐惧画出来面对它；担心的事情其实不太可能发生' },
+  { id:10, cat:'regulation', icon:'🤗', title:'拥抱情绪法', source:'第2课', purpose:'接纳情绪而非抗拒——所有情绪调节的前提', steps:'1. 不说「我讨厌这种情绪」「我不该这样」\n2. 改说：「[情绪名]，你是我的朋友，你来了在告诉我一些事情」\n3. 对话：\n   · 「你在提醒我什么？」\n   · 「你想让我做什么？」\n4. 理解原因，而非压抑', scenes:'任何负面情绪来临时', keywords:'接纳 对话 情绪 不要哭 不要生气 不该这样 压抑 憋住 接纳自己 允许', scenarios:'不允许自己哭；觉得不该生气；总想压抑情绪；学会接纳自己的负面情绪' },
+
+  // ===== 压力抗压 =====
+  { id:11, cat:'stress', icon:'🎒', title:'压力调节六件套', source:'第11课', purpose:'面对压力时选择最合适的应对策略', steps:'1. 多做准备 → 心里有底不慌\n2. 出去走走 → 离开压力源换环境\n3. 找人聊聊 → 说出来减轻一半\n4. 睡觉休息 → 太累就睡，充电效率更高\n5. 深呼吸三次 → 立即可用\n6. 坦白沟通 → 「我刚才没听清，请再说一次」', scenes:'考试、面试、演讲、项目截止、家庭压力', keywords:'压力 策略 应对 考试压力 工作压力大 deadline 来不及 好多事 焦虑 不知所措 忙不过来', scenarios:'考试前压力太大；工作太多忙不过来；deadline快到了很焦虑；家里事情太多压力大' },
+  { id:12, cat:'stress', icon:'🔄', title:'压力认知重构', source:'第11课', purpose:'把压力从「坏东西」重新理解为「助力」', steps:'问自己：「这个压力给我带来什么好处？」\n常见好处：\n· 压力让注意力更集中\n· 压力激发想办法的动力\n· 压力让事情更有成就感\n用三句话重构：\n「我有压力是因为我在乎」「压力说明这件事重要」「适度压力帮我做得更好」', scenes:'考前焦虑、工作 deadline 前的紧张', keywords:'压力 重构 观念转变 压力太大 受不了 喘不过气 积极看待 好处', scenarios:'觉得压力是坏事；压力太大受不了了；换个角度看压力；压力其实也有好处' },
+
+  // ===== 自信认知 =====
+  { id:13, cat:'confidence', icon:'🫙', title:'自信能量罐', source:'第12课', purpose:'建立自我肯定的证据库，自我怀疑时取用', steps:'1. 准备罐子/盒子/笔记本/备忘录\n2. 每次经历写下来：完成了挑战/被夸奖/帮到别人/克服困难\n3. 自我怀疑时打开看\n4. 定期（每周）回顾加深印象', scenes:'自我怀疑时、面试前、重要决定前、被否定后', keywords:'自信 证据 肯定 我不行 做不到 怀疑自己 没信心 自卑 自我怀疑 我不够好', scenarios:'觉得自己做不到；自我怀疑很自卑；面试前没信心；总觉得自己不够好；建立自信' },
+  { id:14, cat:'confidence', icon:'🔍', title:'特点放大镜', source:'第13课', purpose:'通过他人视角全面认识自己，破除单一评价', steps:'1. 选 3-5 个了解你的人\n2. 问：「在你眼里我有什么特点？」\n3. 记录回答，分析：哪些认同？哪些意外？\n4. 认知：不同人看法不同，没有「唯一正确」的评价\n5. 不需要认同所有人，但可了解不同视角', scenes:'职业规划、自我认知模糊、被误解时', keywords:'他人视角 自我认知 别人怎么看我 不了解自己 迷茫 认识自己 优缺点', scenarios:'不知道自己是什么样的人；想了解别人怎么看我；职业规划迷茫；全面认识自己' },
+  { id:15, cat:'confidence', icon:'🛡️', title:'认知重构保护盾', source:'第12课', purpose:'被批评否定时保护自尊的自我对话', steps:'1. 「这是事实吗？」——区分事实和观点\n2. 「虽然这次没做好，不等于我是失败者」\n3. 「有人喜欢我有人不喜欢我，这很正常」\n4. 「我的价值不由别人的一句话决定」', scenes:'被批评、被拒绝、遭遇否定时', keywords:'自尊 保护 认知重构 被批评 被骂 被否定 自尊心受伤 打击 难过', scenarios:'被批评了很难受；被否定后自尊心受伤；怎么保护自尊心；别人说的话让我很难过' },
+  { id:16, cat:'confidence', icon:'🖍️', title:'蜡笔小黑启示', source:'第1课', purpose:'看似无用的特点，在合适环境下可能是独特优势', steps:'自问清单：\n· 「我有什么特点是自己不太喜欢的？」\n· 「在什么场景下这个特点反而是优势？」\n· 「有没有人欣赏我这个特点？」\n例子：爱自言自语的人 → 复习时给自己讲题越讲越明白\n敏感的人 → 能敏锐察觉他人情绪，擅长与人打交道', scenes:'不喜欢自己某个特点、羡慕别人时', keywords:'特点 优势 转化 觉得自己没用 不如别人 羡慕别人 讨厌自己 短处 缺点', scenarios:'觉得自己某个特点很讨厌；羡慕别人的优点；觉得自己不如别人；把缺点变优点' },
+
+  // ===== 社交沟通 =====
+  { id:17, cat:'social', icon:'☀️', title:'共情三步法', source:'第4课', purpose:'快速理解他人情绪，建立深度连接', steps:'第1步·观察（用眼睛）：看表情、动作、姿态\n第2步·倾听（用耳朵）：听语气、语速、用词\n第3步·体会（用心）：联想自己有类似经历吗？\n说出理解：「你感到____，是因为____，对吗？」', scenes:'朋友难过、家人情绪不好、同事困扰、伴侣生气', keywords:'共情 理解 倾听 朋友难过 家人不开心 怎么安慰 怎么理解别人 别人生气 孩子哭闹 理解对方', scenarios:'孩子哭闹不肯吃饭想理解他；朋友难过不知道怎么回应；家人心情不好想理解他；怎么做到共情' },
+  { id:18, cat:'social', icon:'🤝', title:'支持他人行动菜单', source:'第4课', purpose:'当他人有情绪时，不知道该做什么就从这里选', steps:'可选行动（选最合适的）：\nA. 听他说，不打断，不急于给建议\nB. 说「我能理解你的感受」\nC. 坐在旁边不说话，只是陪着\nD. 轻轻拍拍肩膀或给拥抱\nE. 问：「我可以帮你做什么？」\nF. 送个小东西（咖啡、零食）\nG. 确认：「你是想我出主意，还是只想听听？」', scenes:'安慰朋友、支持家人、同事遇到困难', keywords:'支持 陪伴 安慰 怎么安慰 不知道说什么 朋友失恋 朋友困难 陪伴 照顾 孩子大哭', scenarios:'孩子大哭不知道怎么办；朋友失恋了怎么陪；不知道怎么安慰别人；该说什么做什么' },
+  { id:19, cat:'social', icon:'🚪', title:'主动加入团体六法', source:'第6课', purpose:'在陌生社交场合自然融入群体', steps:'1. 默默观察 → 了解团体在聊什么\n2. 独立活动 → 在附近做自己的事，展示友好\n3. 主动询问 → 「这个怎么做的？能教我吗？」\n4. 提供帮助 → 「需要我帮忙吗？」\n5. 真诚赞美 → 「你这个做得真好！」\n6. 逐个击破 → 先跟一个人建立联系再慢慢融入', scenes:'新公司入职、行业活动、兴趣小组', keywords:'社交 融入 新人 新环境 不认识人 不敢说话 怎么交朋友 融入集体 害羞 内向', scenarios:'到新公司不认识人；新环境怎么融入；不敢和陌生人说话；怎么加入一个群体' },
+  { id:20, cat:'social', icon:'💪', title:'被拒绝的三步应对', source:'第6课', purpose:'被拒绝时不自否定，理性应对', steps:'按原因应对：\n· 因不喜欢你 → 审视是否真需改进，但不全盘否定\n· 因不熟悉你 → 主动介绍，或找突破口\n· 因正忙 → 耐心等待，或今天先离开明天再来\n核心心态：被拒绝 ≠ 我不够好，被拒绝 = 时机/方式不对', scenes:'求职被拒、社交被冷淡、提案被否决', keywords:'拒绝 应对 心态 被拒绝 被冷淡 没人理 不把我当回事 冷落 排挤', scenarios:'被拒绝了很难受；被别人冷淡对待；提案被否决；求职被拒；觉得没人理我' },
+  { id:21, cat:'social', icon:'🛡️', title:'友好拒绝公式', source:'第17课', purpose:'坚定又礼貌地说「不」，保护边界', steps:'核心公式：「这是我的[时间/精力/物品]，[具体请求]」\n范例：\n· 「这是我的休息时间，暂时不想聊工作」\n· 「我不喜欢你这样说话，请你好好说」\n· 「我现在手头有点忙，两小时后可以吗？」\n关键：属于你的 → 有权拒绝；共有的 → 协商解决', scenes:'拒绝无理要求、维护边界、保护休息', keywords:'拒绝 边界 不 不好意思拒绝 不会拒绝 被迫答应 不想做 怎么说不 说不出口', scenarios:'不好意思拒绝别人；被迫答应不想做的事；不会说"不"；怎么礼貌拒绝' },
+  { id:22, cat:'social', icon:'💎', title:'真诚道歉四步法', source:'第18课', purpose:'不是敷衍的「对不起」，而是真正修复关系', steps:'1.认错 → 「对不起，我为[具体行为]向你道歉」\n2.共情 → 「我理解这对你造成了[具体影响]」\n3.补救 → 「我可以[具体行动]来弥补」\n4.尊重 → 「希望你能接受」（对方可以不接受）\n核心：道歉不证明你是坏人，说明你愿为自己的行为负责', scenes:'工作失误、人际冲突、伤害他人感情后', keywords:'道歉 修复 真诚 说对不起 做错事 伤害别人 怎么道歉 挽回 弥补', scenarios:'做错事了要道歉；伤害别人感情了；怎么真诚道歉；说对不起没有用怎么办' },
+  { id:23, cat:'social', icon:'✨', title:'表达感谢标准句式', source:'第16课', purpose:'让感谢不空洞，让对方感觉被真正看见', steps:'句式：「谢谢你，[名字]，[具体行为]，[对我的影响]」\n范例：\n· 「谢谢你小王，帮我审了报告，避免了一场尴尬」\n· 「谢谢你妈，特意做我爱吃的菜，忙了一天还想到我」\n三个维度：感谢帮了你的人、做了贡献的人、付出努力的人\n进阶：每天睡前想一件值得感谢的事', scenes:'职场关系、家庭关系、朋友维护', keywords:'感谢 感恩 表达 谢谢 怎么说谢谢 感恩的话 感激 致谢', scenarios:'不知道怎么表达感谢；谢谢说得太空洞；怎么让别人感受到被感谢' },
+
+  // ===== 思维效率 =====
+  { id:24, cat:'thinking', icon:'🌪️', title:'头脑风暴三原则', source:'第10课', purpose:'个人或团队产生创意的核心方法论', steps:'三条铁律：\n1. 不否定 → 不许说「不行」「太离谱」\n2. 不比较 → 不许说「A比B好」\n3. 越多越好 → 追求数量，先发散后收敛\n流程：确定问题 → 轮流发言 → 记录所有想法 → 最后再筛选', scenes:'会议讨论、个人想方案、创意工作', keywords:'创意 头脑风暴 发散 没想法 想不出 想不到主意 创意枯竭 灵感', scenarios:'想不出新点子；头脑风暴时没有创意；灵感枯竭；怎么产生更多想法' },
+  { id:25, cat:'thinking', icon:'🧩', title:'联想记忆法', source:'第8课', purpose:'把零散信息串联，提高记忆效率', steps:'1. 列出要记的多个项目\n2. 找到联系（编故事、分组、找共同点）\n3. 使联系形象化\n例子：鸡蛋+牛奶+面包 → 「早餐三件套」\n会议要点 → 「问题→原因→方案→行动」逻辑链\n找到最佳记忆时段（早/下午/晚），安排重要记忆', scenes:'记购物清单、背知识点、记会议要点', keywords:'记忆 联想 串联 记不住 背不下来 怎么记 记忆方法 记东西 遗忘', scenarios:'记不住东西；背不下来知识点；怎么提高记忆力；总是忘记事情' },
+  { id:26, cat:'thinking', icon:'📋', title:'条理化四步法', source:'第9课', purpose:'把一团乱麻变得井井有条', steps:'1. 罗列 → 写下所有要做的事\n2. 排序 → 按优先级/逻辑顺序排列\n3. 提醒 → 闹钟+便签+让人提醒\n4. 反思 → 完成后回顾，哪些好？哪些改进？', scenes:'每日工作计划、搬家整理、项目管理', keywords:'整理 条理 清单 一团乱 太乱 没有头绪 做事没条理 杂乱 混乱', scenarios:'事情太多一团乱；做事没有条理；不知道怎么整理；生活和工作很混乱' },
+  { id:27, cat:'thinking', icon:'📁', title:'分类整理三法', source:'第9课', purpose:'高效整理物品或电子文件', steps:'三种维度：\n· 按功能分 → 同类的放一起\n· 按频率分 → 每天用/偶尔用/应急用\n· 按形态分 → 扁平/立体/长条（适合物理收纳）', scenes:'整理房间、分类文件、整理电脑桌面', keywords:'分类 整理 收纳 东西太多 找不到 乱糟糟 整理房间 文件分类 收纳', scenarios:'房间太乱；文件找不到；东西太多不知道怎么分类；桌面乱糟糟' },
+  { id:28, cat:'thinking', icon:'⚙️', title:'启动大脑六法', source:'第8课', purpose:'需要高度集中注意力前，快速进入状态', steps:'选 2-3 种组合使用：\n1. 消除干扰（关手机通知）\n2. 给自己小奖励（咖啡/巧克力）\n3. 做喜欢的事热身（听歌/看短视频）\n4. 自我打气（「好，开始！」说出口）\n5. 深呼吸 3 次\n6. 身体活动（站起来伸展）', scenes:'深度工作前、写报告前、学习前', keywords:'专注 启动 仪式 没法专注 分心 走神 进入状态 拖延 不想开始 注意力', scenarios:'没法集中注意力；总是走神分心；拖延不想开始；学习工作前怎么快速进入状态' },
+
+  // ===== 自我成长 =====
+  { id:29, cat:'growth', icon:'⚖️', title:'需要 vs 想要判断器', source:'第3课', purpose:'消费/决策时保持清醒，避免冲动', steps:'│          │ 需要（生存必需）│ 想要（改善体验）│\n│ 没有它    │ 会痛苦、不安    │ 失落但不影响生存 │\n│ 有了它    │ 安全、平静      │ 开心、满足       │\n│ 策略      │ 必须满足        │ 可等待、可替代   │\n自问：「没有它我会怎样？」「有替代方案吗？」', scenes:'购物决策、职业选择', keywords:'消费 决策 理性 想买 该不该买 冲动消费 剁手 省钱 购物', scenarios:'想买东西但不确定；冲动消费后悔；该不该买这个东西；理性消费' },
+  { id:30, cat:'growth', icon:'🎯', title:'兴趣 vs 特长区分', source:'第20课', purpose:'合理分配时间精力，不把兴趣当负担', steps:'区分：\n· 兴趣（我喜欢）→ 享受过程，广泛探索保持乐趣\n· 特长（我能行）→ 做得好，专注培养系统进步\n把兴趣变特长的路径：\n1. 找专业指导 2. 系统学习 3. 坚持练习 4. 定期复盘', scenes:'职业规划、学习新技能、培养爱好', keywords:'兴趣 特长 成长 不知道喜欢什么 职业规划 学什么 发展方向 爱好', scenarios:'不知道自己喜欢什么；兴趣和特长分不清；职业方向迷茫；该学什么技能' },
+  { id:31, cat:'growth', icon:'⏳', title:'个性化时间规划', source:'第19课', purpose:'按自己节奏做计划，不跟别人比速度', steps:'1. 测速：花几分钟测自己做事速度\n2. 定计划：按自己的速度，不参照别人\n3. 留余量：计划时间 ×1.3~1.5 倍\n提醒：闹钟+日历+便签；完成不了不自我攻击，明天调整', scenes:'工作计划、学习计划、项目排期', keywords:'时间 计划 节奏 时间管理 来不及 拖延 计划 安排 规划', scenarios:'时间总是不够用；做事情来不及；拖延症；怎么合理安排时间' }
+];
+
+const catNames = {
+  all: '全部',
+  awareness: '情绪识别',
+  regulation: '情绪调节',
+  stress: '压力抗压',
+  confidence: '自信认知',
+  social: '社交沟通',
+  thinking: '思维效率',
+  growth: '自我成长'
+};
+const catIcons = {
+  awareness: '🧠', regulation: '🌊', stress: '🎯',
+  confidence: '⭐', social: '💬', thinking: '⚡', growth: '🌱'
+};
+
+let activeCat = 'all';
+let expandedCards = new Set();
+
+function renderTools(filteredTools) {
+  const container = document.getElementById('toolsContainer');
+  if (filteredTools.length === 0) {
+    container.innerHTML = '<div class="empty-state"><div class="empty-icon">🔍</div><p>没有找到匹配的工具，试试换一个关键词</p></div>';
+    document.getElementById('statsBar').textContent = '未找到匹配结果';
+    return;
+  }
+  document.getElementById('statsBar').textContent = `共 ${filteredTools.length} 个工具`;
+  container.innerHTML = filteredTools.map(t => {
+    const isExpanded = expandedCards.has(t.id);
+    return `
+    <div class="tool-card cat-${t.cat}" onclick="toggleCard(${t.id})">
+      <div class="card-header">
+        <div class="card-icon">${t.icon}</div>
+        <div>
+          <div class="card-title">${t.title}</div>
+          <div class="card-meta">
+            <span class="card-source">📖 ${t.source}</span>
+            <span class="card-badge badge-${t.cat}">${catIcons[t.cat]} ${catNames[t.cat]}</span>
+          </div>
+        </div>
+      </div>
+      <div class="card-preview"><b>用途：</b>${t.purpose}</div>
+      <div class="card-detail${isExpanded ? ' expanded' : ''}" id="detail-${t.id}">
+        <div class="detail-section">
+          <div class="detail-label">📝 怎么做</div>
+          <div class="detail-content" style="white-space:pre-line">${t.steps}</div>
+        </div>
+        <div class="detail-section">
+          <div class="detail-label">🎯 适用场景</div>
+          <div class="detail-content">${t.scenes}</div>
+        </div>
+      </div>
+      <div class="card-expand-hint" id="hint-${t.id}">${isExpanded ? '点击收起 ▲' : '点击展开详情 ▼'}</div>
+    </div>`;
+  }).join('');
+}
+
+function toggleCard(id) {
+  if (expandedCards.has(id)) {
+    expandedCards.delete(id);
+  } else {
+    expandedCards.add(id);
+  }
+  const detail = document.getElementById('detail-' + id);
+  const hint = document.getElementById('hint-' + id);
+  if (detail) {
+    detail.classList.toggle('expanded');
+    if (hint) hint.textContent = expandedCards.has(id) ? '点击收起 ▲' : '点击展开详情 ▼';
+  }
+}
+
+// 智能搜索匹配：支持整句匹配、多关键词匹配、双字模糊匹配
+function searchMatch(tool, query) {
+  const allText = (tool.title + ' ' + tool.purpose + ' ' + tool.steps + ' ' + tool.scenes + ' ' + tool.keywords + ' ' + (tool.scenarios || '') + ' ' + tool.source + ' ' + catNames[tool.cat]).toLowerCase();
+
+  // 1. 先尝试整句精确匹配
+  if (allText.includes(query)) return { match: true, score: 100 };
+
+  // 2. 按空格/标点拆分为多个关键词，分别匹配
+  const keywords = query.split(/[\s,，。\.!！?？;；]+/).filter(k => k.length >= 2);
+  let score = 0;
+
+  for (const kw of keywords) {
+    if (allText.includes(kw)) score += 10;
+    // 标题匹配权重更高
+    if (tool.title.toLowerCase().includes(kw)) score += 20;
+    // 关键词和场景匹配权重较高
+    if (tool.keywords && tool.keywords.toLowerCase().includes(kw)) score += 15;
+    if (tool.scenarios && tool.scenarios.toLowerCase().includes(kw)) score += 15;
+  }
+
+  // 3. 无空格中文长句 fallback：双字串匹配（如"孩子不肯吃饭"匹配"孩子大哭"中的"孩子"）
+  if (score === 0 && query.length >= 4) {
+    const queryBigrams = new Set();
+    for (let i = 0; i < query.length - 1; i++) queryBigrams.add(query.substring(i, i + 2));
+
+    const textBigrams = new Set();
+    for (let i = 0; i < allText.length - 1; i++) textBigrams.add(allText.substring(i, i + 2));
+
+    let overlap = 0;
+    for (const bg of queryBigrams) {
+      if (textBigrams.has(bg)) overlap++;
+    }
+    // 至少命中 2 个双字串才算匹配，避免噪声
+    if (overlap >= 2) score += overlap * 5;
+  }
+
+  return { match: score > 0, score: score };
+}
+
+function filterTools(cat) {
+  activeCat = cat;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelector(`[data-cat="${cat}"]`).classList.add('active');
+  const searchVal = document.getElementById('searchInput').value.toLowerCase().trim();
+  let filtered = tools;
+  if (cat !== 'all') filtered = filtered.filter(t => t.cat === cat);
+  if (searchVal) {
+    filtered = filtered.map(t => {
+      const result = searchMatch(t, searchVal);
+      return { ...t, _score: result.score };
+    }).filter(t => t._score > 0);
+    // 按相关度排序
+    filtered.sort((a, b) => b._score - a._score);
+  }
+  renderTools(filtered);
+  window.scrollTo({ top: document.getElementById('statsBar').offsetTop - 80, behavior: 'smooth' });
+}
+
+function switchCat(cat) {
+  filterTools(cat);
+  const tab = document.querySelector(`[data-cat="${cat}"]`);
+  if (tab) tab.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function doSearch() {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelector('[data-cat="all"]').classList.add('active');
+  activeCat = 'all';
+  const val = document.getElementById('searchInput').value.toLowerCase().trim();
+  const clearBtn = document.getElementById('clearBtn');
+  if (val) clearBtn.classList.add('visible'); else clearBtn.classList.remove('visible');
+  if (val) {
+    let filtered = tools.map(t => {
+      const result = searchMatch(t, val);
+      return { ...t, _score: result.score };
+    }).filter(t => t._score > 0);
+    // 按相关度排序
+    filtered.sort((a, b) => b._score - a._score);
+    renderTools(filtered);
+    if (filtered.length > 0) {
+      filtered.forEach(t => expandedCards.add(t.id));
+      renderTools(filtered);
+    }
+  } else {
+    expandedCards.clear();
+    renderTools(tools);
+  }
+}
+
+function clearSearch() {
+  document.getElementById('searchInput').value = '';
+  document.getElementById('clearBtn').classList.remove('visible');
+  expandedCards.clear();
+  filterTools('all');
+}
+
+function scrollToTop() {
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// Event listeners
+document.getElementById('searchInput').addEventListener('input', function(e) {
+  const btn = document.getElementById('clearBtn');
+  btn.classList.toggle('visible', e.target.value.length > 0);
+});
+document.getElementById('searchInput').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') doSearch();
+});
+
+document.getElementById('tabs').addEventListener('click', function(e) {
+  if (e.target.classList.contains('tab')) {
+    filterTools(e.target.dataset.cat);
+  }
+});
+
+// ===== 初始化 =====
+checkGateStatus();
+</script>
+</body>
+</html>
